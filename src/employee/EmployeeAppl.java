@@ -1,0 +1,96 @@
+package employee;
+
+import java.util.*;
+
+public class EmployeeAppl {
+    private static class EmployeeShort {
+        String name;
+        int salary;
+
+        public EmployeeShort(String name, int salary) {
+            this.name = name;
+            this.salary = salary;
+        }
+
+        @Override
+        public String toString() {
+            return name + " - " + salary + " $";
+        }
+    }
+
+    public static void main(String[] args) {
+        String company1 = "IBM";
+        String company2 = "Google";
+        String company3 = "Facebook";
+
+        List<Employee> employees = new ArrayList<>(Arrays.asList(
+                new Employee(1, "Mike", null, 1000),
+                new Employee(2, "John", company1, 2000),
+                new Employee(3, "Peter", company1, 3000),
+
+                new Employee(4, "David", company2, 4000),
+                new Employee(5, "Hanna", company2, 5000),
+                new Employee(6, "George", company2, 6000),
+
+                new Employee(7, "Sara", company3, 7000),
+                new Employee(8, "Tom", company3, 8000),
+                new Employee(9, "Emily", company3, 9000),
+
+                null
+        ));
+
+        displayAverageMinMaxSalary(employees);
+        displayAverageSalary(employees, company2);
+        displayEmployeesAvgSalary(employees);
+
+//        displayAverageMinMaxSalary(null);
+//        displayAverageSalary(employees, null);
+//        displayEmployeesAvgSalary(null);
+    }
+
+    private static void displayAverageMinMaxSalary(List<Employee> employees) {
+        if (employees == null || employees.isEmpty()) {
+            System.out.println("No employee data available.");
+            return;
+        }
+        IntSummaryStatistics stats = employees.stream()
+                .filter(Objects::nonNull)
+                .mapToInt(Employee::getSalary)
+                .summaryStatistics();
+        System.out.printf("Average salary: %.2f $%n", stats.getAverage());
+        System.out.printf("Min salary: %d $%n", stats.getMin());
+        System.out.printf("Max salary: %d $%n", stats.getMax());
+    }
+
+    private static void displayAverageSalary(List<Employee> employees, String company) {
+        if (employees == null || employees.isEmpty()) {
+            System.out.println("No employee data available.");
+            return;
+        }
+        double averageSalary = employees.stream()
+                .filter(Objects::nonNull)
+                .filter(e -> Objects.equals(company, e.getCompany()))
+                .mapToInt(Employee::getSalary)
+                .average()
+                .orElse(0);
+        System.out.printf("Average salary in %s: %.2f $%n", company, averageSalary);
+    }
+
+    private static void displayEmployeesAvgSalary(List<Employee> employees) {
+        if (employees == null || employees.isEmpty()) {
+            System.out.println("No employee data available.");
+            return;
+        }
+        double averageSalary = employees.stream()
+                .filter(Objects::nonNull)
+                .mapToInt(Employee::getSalary)
+                .average()
+                .orElse(0);
+        employees.stream()
+                .filter(Objects::nonNull)
+                .filter(e -> e.getSalary() > averageSalary)
+                .map(e -> new EmployeeShort(e.getName(), e.getSalary()))
+                .forEach(System.out::println);
+    }
+}
+
