@@ -57,9 +57,21 @@ public class EmployeeAppl {
         System.out.println("Biggest Companies: ");
         displayBiggestCompanies(employees);
         System.out.println();
-//        displayAverageMinMaxSalary(null);
-//        displayAverageSalary(employees, null);
-//        displayEmployeesAvgSalary(null);
+
+        displayAverageSalaryReduce(employees);
+    }
+
+    private static void displayAverageSalaryReduce(List<Employee> employees) {
+        if (employees == null || employees.isEmpty()) {
+            System.out.println("No employee data available.");
+            return;
+        }
+        var listValidSalaries = employees.stream()
+                .filter(Objects::nonNull)
+                .map(Employee::getSalary)
+                .toList();
+        int sum = listValidSalaries.stream().reduce(0, (a, b) -> a + b);
+        System.out.printf("Average Salary (reduce): %.2f $%n", (double) sum / listValidSalaries.size());
     }
 
     private static void displayAverageMinMaxSalary(List<Employee> employees) {
@@ -137,7 +149,7 @@ public class EmployeeAppl {
         }
         Map<String, Integer> companiesAndEmployees = employees.stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.toMap(Employee::getCompany, e -> 1 , Integer::sum));
+                .collect(Collectors.toMap(Employee::getCompany, e -> 1, Integer::sum));
 //        System.out.println(companiesAndEmployees);
         int maxEmployee = companiesAndEmployees.values().stream().max(Integer::compare).get();
         companiesAndEmployees.entrySet().stream().filter(e -> e.getValue() == maxEmployee).map(Map.Entry::getKey).forEach(System.out::println);
