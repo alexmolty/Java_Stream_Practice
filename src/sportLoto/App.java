@@ -4,7 +4,7 @@ import java.util.Random;
 
 public class App {
     public static void main(String[] args) {
-        sportLoto(1,10,5);
+        sportLoto(1,10,1);
     }
     static void sportLoto(int min, int max, int numberDigits){
         if (numberDigits > (max - min + 1)) {
